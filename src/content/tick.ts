@@ -51,7 +51,7 @@ export const latencyGap = {
   ] as GapRow[],
   protocol: '100 episodes × 5 evaluation seeds per cell; ± is the standard deviation over evaluation seeds.',
   caveat:
-    'One training seed per policy. The DR policy also trained 10 M steps longer, and the matching longer nominal run has not been done. Simulation only; nothing here was measured on a physical arm.',
+    'One training seed per policy, and the DR policy trained 10 M steps longer. Over 4 training seeds with a control of the same length, this cell gives 0.360 without DR and 0.546 with it; the 95 % interval of the difference, −0.039 to +0.411, contains zero. Simulation only; nothing here was measured on a physical arm.',
   drRange: 'Training randomised 0 to 2 steps of action latency, so 3 steps is one step outside what the DR policy saw.',
   sources: [soArmReadme],
 }

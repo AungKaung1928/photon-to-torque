@@ -1,5 +1,5 @@
 // Chapter 4: measuring a sim-to-real gap. Simulation only: both robots exist here as models.
-// Numbers: so-arm100-rl README (held-out gap table, measured 2026-09-24) and microduck-rl README
+// Numbers: so-arm100-rl README (held-out gap table, measured 2026-09-24, heavy, small and dr cells again on 2026-12-28) and microduck-rl README
 // (step 4, measured 2026-09-23). Each claim keeps the caveats its README states.
 import type { Source, Stage } from './tick'
 
@@ -43,7 +43,7 @@ export const steps: Stage[] = [
     title: 'Change one thing',
     what: 'Train the randomized and the nominal policy with the same config, seed and learning-rate schedule. Only the randomization flag should differ.',
     budget: 'Biped: both runs 25M of a 50M schedule, so the learning rate anneals the same way.',
-    failure: 'The arm’s DR policy trained 10M steps longer (30M against 20M). The 30M nominal control has not been run, so part of its gain may be training length.',
+    failure: 'The arm’s first DR policy trained 10M steps longer than the policy it was compared with (30M against 20M). With a 30M control and 4 training seeds, no effect of DR is shown: mean drop 0.108 without it, 0.050 with it, 95 % interval of the difference −0.127 to +0.010.',
     sources: [duck, soArm],
   },
   {
@@ -66,7 +66,7 @@ export const steps: Stage[] = [
     id: 'report',
     title: 'Report what it does not settle',
     what: 'State the seed count, the training budget and the confounds next to the result, then design the next experiment from them.',
-    budget: 'Both projects: one training seed per policy, simulation only.',
+    budget: 'Biped: one training seed per policy. Arm: one at first, then 4 training seeds with a control. Simulation only.',
     failure: 'Reading a simulated held-out gain as a hardware result. A smaller simulated gap is evidence about these factors only.',
     sources: [soArm, duck],
   },
@@ -83,19 +83,21 @@ export interface ArmCell {
 export const armGap = {
   cells: [
     { name: 'nominal', nominal: [0.998, 0.004], dr: [0.998, 0.004] },
-    { name: 'heavy (mass 3×)', nominal: [0.998, 0.004], dr: [0.988, 0.008] },
+    { name: 'heavy (mass 3×)', nominal: [0.986, 0.005], dr: [0.982, 0.011] },
     { name: 'slippery (friction 0.3×)', note: 'inert: equals nominal by construction', nominal: [0.998, 0.004], dr: [0.998, 0.004] },
     { name: 'weak (servo gain 0.45×)', nominal: [0.982, 0.013], dr: [1.0, 0.0] },
     { name: 'laggy (3 steps)', nominal: [0.458, 0.052], dr: [0.76, 0.03] },
     { name: 'noisy (3× obs noise)', nominal: [0.956, 0.017], dr: [0.948, 0.024] },
-    { name: 'small cube (9 mm)', nominal: [0.878, 0.051], dr: [0.96, 0.02] },
-    { name: 'dr (in-range)', note: 'inside the training range', nominal: [0.888, 0.038], dr: [0.958, 0.013] },
+    { name: 'small cube (18 mm wide)', nominal: [0.848, 0.03], dr: [0.966, 0.027] },
+    { name: 'dr (in-range)', note: 'inside the training range', nominal: [0.874, 0.019], dr: [0.972, 0.013] },
   ] as ArmCell[],
-  meanDrop: { nominal: 0.12, dr: 0.056, cells: 6 },
+  meanDrop: { nominal: 0.152, dr: 0.067, cells: 5 },
+  // The same comparison over 4 training seeds, both policies 30M steps (so-arm100-rl runs/dr_seeds.json, 2026-12-29).
+  seeds: { nominal: 0.108, dr: 0.05, low: -0.127, high: 0.01, n: 4 },
   protocol:
-    '100 episodes × 5 evaluation seeds per cell; ± is the standard deviation over seeds. Mean drop is over the 6 held-out cells, excluding nominal and the in-range dr cell.',
+    '100 episodes × 5 evaluation seeds per cell; ± is the standard deviation over seeds. Mean drop is over 5 held-out cells, without nominal, the in-range dr cell and the inert low-friction cell.',
   caveat:
-    'One training seed per policy, and the DR policy trained 10M steps longer (30M against 20M) without the matching nominal control. Training randomized 0 to 2 steps of latency, so the laggy cell is one step outside it.',
+    'The bars show one training seed per policy, and the DR policy trained 10M steps longer (30M against 20M). Heavy, small and dr were measured again on 2026-12-28, after a fault in how the bench changed the cube. Training randomized 0 to 2 steps of latency, so the laggy cell is one step outside it.',
   sources: [soArm],
 }
 

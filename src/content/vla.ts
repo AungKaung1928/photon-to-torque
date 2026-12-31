@@ -31,7 +31,7 @@ export const steps: Stage[] = [
     title: 'Encode into tokens',
     what: 'A small CNN turns the image into spatial soft-argmax keypoints. The keypoints and the joint state become tokens for a transformer encoder.',
     budget: 'ACTLite: keypoint tokens plus one joint-state token, 2-layer encoder. ACT without its CVAE.',
-    failure: 'Small objects are a perception problem. On a 9 mm cube ACTLite lifts 0.38 ± 0.05; the expert, which sees the true pose, lifts 0.73 ± 0.05.',
+    failure: 'Small objects are a perception problem. On an 18 mm wide cube ACTLite lifts 0.41 ± 0.03; the expert, which sees the true pose, lifts 0.70 ± 0.05.',
     sources: [il],
   },
   {
@@ -39,7 +39,7 @@ export const steps: Stage[] = [
     title: 'Decode a chunk',
     what: 'The decoder answers k learned queries at once, one per future step. The output is k joint-target vectors, not one.',
     budget: 'ACTLite: k = 20, which is 1 s of motion at 20 Hz. LeRobot’s ACT default: k = 100.',
-    failure: 'A single-step policy decides again every 50 ms, so small errors compound. Its worst-joint error against the expert grows from 0.4–0.5 rad in the first 10 steps to 1.1–4.6 rad by step 60–150.',
+    failure: 'A single-step policy decides again every 50 ms, so small errors compound. Its worst-joint error against the expert grows from 0.11–0.29 rad in the first 10 steps to 1.01–3.73 rad by step 60–150 (3 scenes). ACTLite drifts too, from 0.04–0.18 to 0.85–3.07 rad, so this distance alone does not explain its higher success.',
     sources: [il, act, lerobotAct],
   },
   {
@@ -69,27 +69,28 @@ export const steps: Stage[] = [
   {
     id: 'evaluate',
     title: 'Evaluate on the same bench',
-    what: 'Compare the chunked and the single-step policy on the same demonstrations, encoder family, loss and evaluation seeds. Only the chunk differs.',
-    budget: '200 demonstrations: ACTLite 0.77 ± 0.05, single step 0.05 ± 0.02, scripted expert 0.93 ± 0.02. 100 episodes × 5 evaluation seeds.',
-    failure: 'The 0.77 is one training seed. Six training seeds at 200 demonstrations split into 0.92, 0.82, 0.76 and 0.24, 0.18, 0.12.',
+    what: 'Train the same network twice on the same demonstrations, once to predict 20 actions and once to predict one. Only the chunk differs. Repeat with many training seeds.',
+    budget: '200 demonstrations, 16 training seeds, 100 new scenes per run: chunk of 20 lifts 0.48 (95 % interval 0.34 to 0.61), one action 0.10 (0.07 to 0.14). Scripted expert 0.93 ± 0.02.',
+    failure: 'The average hides two groups: 10 of the 16 chunked runs reach 0.63 to 0.87, the other 6 stay between 0.06 and 0.32. One training seed can show either.',
     sources: [il],
   },
 ]
 
 // so-arm100-il README, scaling table: lift success against demonstrations, 20 epochs.
 // ± is the standard deviation over training seeds (3 for image, 6 for ACT), 50 evaluation episodes each.
+// ACT: fresh scenes (runs/scaling_act_fresh*.json, 2026-12-24). Image: the demonstrations' own scenes, not run on fresh ones.
 export const scaling = {
   rows: [
-    { demos: 10, image: [0.01, 0.01], act: [0.08, 0.1] },
-    { demos: 25, image: [0.03, 0.01], act: [0.24, 0.19] },
-    { demos: 50, image: [0.02, 0.03], act: [0.3, 0.28] },
-    { demos: 100, image: [0.04, 0.02], act: [0.41, 0.29] },
-    { demos: 200, image: [0.05, 0.06], act: [0.51, 0.36] },
+    { demos: 10, image: [0.01, 0.01], act: [0.06, 0.05] },
+    { demos: 25, image: [0.03, 0.01], act: [0.17, 0.15] },
+    { demos: 50, image: [0.02, 0.03], act: [0.22, 0.23] },
+    { demos: 100, image: [0.04, 0.02], act: [0.33, 0.26] },
+    { demos: 200, image: [0.05, 0.06], act: [0.38, 0.24] },
   ] as { demos: number; image: [number, number]; act: [number, number] }[],
   protocol:
-    'Lift success, 20 epochs, 50 evaluation episodes per training seed; ± is the standard deviation over training seeds (3 single-step, 6 chunked).',
+    'Lift success, 20 epochs, 50 evaluation episodes per training seed; ± is the standard deviation over training seeds (3 single-step, 6 chunked). The chunked policy is scored on new scenes, the single-step one on the scenes of its demonstrations.',
   caveat:
-    'The single-step policy’s validation L1 fell fivefold from 10 to 200 demonstrations (0.181 to 0.036) while its success stayed between 0.01 and 0.05. The chunked mean had not levelled off at 200.',
+    'The single-step policy’s validation L1 fell fivefold from 10 to 200 demonstrations (0.181 to 0.036) while its success stayed between 0.01 and 0.05. The chunked mean still rises at every size, by less than its spread. Until 2026-12-31 this chart showed the chunked policy on the demonstrations’ own scenes, where 200 demonstrations gave 0.51.',
   sources: [il],
 }
 

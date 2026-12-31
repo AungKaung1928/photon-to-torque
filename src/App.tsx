@@ -170,7 +170,7 @@ const ARM_CAPTION = { en: 'Simulated arm lifting a cube.', ja: 'キューブを�
 function Sim2RealPanels() {
   const lang = useLang()
   const { armGap, duckTrap } = useContent().sim2real
-  const { meanDrop } = armGap
+  const { meanDrop, seeds } = armGap
   const { height, rollers } = duckTrap
   const cm = (m: number) => (m * 100).toFixed(1)
   const s = SERIES[lang]
@@ -183,13 +183,13 @@ function Sim2RealPanels() {
             <>
               {meanDrop.cells} 個のホールドアウトセルで、各ポリシー自身のノミナルスコアからの平均低下量は、ノミナル物理で学習したポリシーで{' '}
               {meanDrop.nominal.toFixed(3)}、ドメインランダマイゼーションでファインチューニングした後で {meanDrop.dr.toFixed(3)}{' '}
-              です。改善のほぼすべては 1 つのセル、3 ステップの行動レイテンシによるものです。
+              でした。学習シードは 1 個です。同じ長さの対照を置いて学習シード {seeds.n} 個で繰り返すと {seeds.nominal.toFixed(3)} と {seeds.dr.toFixed(3)} で、差の 95 % 区間 ({seeds.low.toFixed(3)} から +{seeds.high.toFixed(3)}) はゼロを含みます。DR の効果は示されていません。
             </>
           ) : (
             <>
               Mean drop from each policy&apos;s own nominal score over the {meanDrop.cells} held-out cells:{' '}
               {meanDrop.nominal.toFixed(3)} for the nominal-trained policy, {meanDrop.dr.toFixed(3)} after the
-              fine-tune with domain randomization. Almost all of the gain is on one cell, three steps of action latency.
+              fine-tune with domain randomization, from one training seed. Repeated over {seeds.n} training seeds with a control of the same length, it is {seeds.nominal.toFixed(3)} against {seeds.dr.toFixed(3)}, and the 95 % interval of the difference ({seeds.low.toFixed(3)} to +{seeds.high.toFixed(3)}) contains zero: no effect of the randomization is shown.
             </>
           )}
         </p>
@@ -271,8 +271,8 @@ function VlaPanels() {
         <PanelTitle id="scaling-h" />
         <p className="panel-lede">
           {lang === 'ja'
-            ? 'デモも、画像エンコーダの系統も、L1 損失も同じです。違うのは出力だけで、1 ステップに 1 行動か、20 行動のチャンクかです。'
-            : 'Same demonstrations, same image encoder family, same L1 loss. Only the output differs: one action per step, or a chunk of 20.'}
+            ? 'デモも、画像エンコーダの系統も、L1 損失も同じです。出力は 1 ステップに 1 行動か、20 行動のチャンクかで、ネットワークも異なります。チャンクだけを変えた比較はステップ 7 にあります。'
+            : 'Same demonstrations, same image encoder family, same L1 loss. The output is one action per step or a chunk of 20, and the networks differ too. Step 7 has the test that changes the chunk alone.'}
         </p>
         <BarGroups
           id="scaling"
