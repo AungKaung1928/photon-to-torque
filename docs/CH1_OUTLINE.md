@@ -1,6 +1,6 @@
 # Chapter 1: one control tick
 
-Running example: Microduck walking policy (`microduck-rl` repo). 50 Hz policy over 500 Hz physics, so one tick = 20 ms and 10 physics steps (microduck-rl README, "env step" section).
+Running example: Microduck balance policy (`microduck-rl` repo). 50 Hz policy over 500 Hz physics, so one tick = 20 ms and 10 physics steps (microduck-rl README, "env step" section).
 
 | # | Stage | What happens | Budget / number | Main failure mode | Sources |
 |---|---|---|---|---|---|

@@ -5,7 +5,7 @@ const microduckReadme: Source = { label: 'microduck-rl README', ref: 'microduck-
 const soArmReadme: Source = { label: 'so-arm100-rl README, held-out gap table', ref: 'so-arm100-rl/README.md' }
 
 export const tick = {
-  example: 'Microduck の歩行ポリシー: 500 Hz の物理シミュレーションの上で 50 Hz のポリシーが動くので、1回の制御ティックは 20 ms、物理ステップ 10 回分です。',
+  example: 'Microduck のバランスポリシー: 500 Hz の物理シミュレーションの上で 50 Hz のポリシーが動くので、1回の制御ティックは 20 ms、物理ステップ 10 回分です。',
   sources: [microduckReadme],
 }
 

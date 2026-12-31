@@ -18,7 +18,7 @@ const microduckReadme: Source = { label: 'microduck-rl README', ref: 'microduck-
 const soArmReadme: Source = { label: 'so-arm100-rl README, held-out gap table', ref: 'so-arm100-rl/README.md' }
 
 export const tick = {
-  example: 'Microduck walking policy: 50 Hz policy over 500 Hz physics, so one tick is 20 ms and 10 physics steps.',
+  example: 'Microduck balance policy: 50 Hz policy over 500 Hz physics, so one tick is 20 ms and 10 physics steps.',
   sources: [microduckReadme],
 }
 

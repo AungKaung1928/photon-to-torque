@@ -428,12 +428,12 @@ function chapters(lang: Lang, c: Content): Chapter[] {
       loopNote: ja ? 'ステージ 8 は次のティックのステージ 1 につながります。' : 'Stage 8 feeds stage 1 of the next tick.',
       intro: ja ? (
         <>
-          歩行ロボットの 1 回の判断を、センサからモータトルクまで追います。各ステージで、何が起きるか、時間予算、失敗の仕方、数値の出典を示します。
+          二足ロボットの 1 回の判断を、センサからモータトルクまで追います。各ステージで、何が起きるか、時間予算、失敗の仕方、数値の出典を示します。
           {c.tick.tick.example}
         </>
       ) : (
         <>
-          Follow one decision of a walking robot from sensor to motor torque. Each stage shows what happens, its time
+          Follow one decision of a two-legged robot from sensor to motor torque. Each stage shows what happens, its time
           budget, how it fails, and where the number comes from. {c.tick.tick.example}
         </>
       ),

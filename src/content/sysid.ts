@@ -22,7 +22,7 @@ export const steps: Stage[] = [
     title: 'Record command and response',
     what: 'A teleoperated arm logs two things every frame: the command from the leader arm and the position the follower actually reached. The gap between them is the servo dynamics you want the sim to copy.',
     budget: '50 episodes, 19,631 frames at 30 fps. Both signals in degrees, the gripper on a 0–100 scale.',
-    failure: 'Contact hides dynamics: the gripper stays on average 1.6 points (of its 0–100 scale) from its command because the cube blocks the jaw. Fit the arm joints only.',
+    failure: 'Contact hides dynamics: the gripper reads on average 1.6 points (of its 0–100 scale) above its command because the cube blocks the jaw. Fit the arm joints only.',
     sources: [dataset, simReadme],
   },
   {
