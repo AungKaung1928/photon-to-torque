@@ -26,7 +26,7 @@ const TEXT = {
     inside: 'Episodes inside the training range:',
     cellIn: 'real_fit is inside: a policy trained on this range is interpolating there, not transferring.',
     cellOut: 'real_fit is outside: success there is a transfer result.',
-    note: 'At 2.0× (the old default) no episode is inside. At 3.5× (DRConfig.real_informed) all 20 are, and the real_fit cell stops being a held-out test.',
+    note: 'At 2.0× (the old default) no episode is inside. At 3.5× (DRConfig.real_informed) all 20 are, and the real_fit cell stops being a held-out test. All 20 fits use zero positions that the videos contradict (correction of 2026-12-31), so the points are not the real servo.',
     source: 'so-arm100-sim runs/real2sim_spread.json and so_arm100_sim/dr.py',
   },
   ja: {
@@ -41,7 +41,7 @@ const TEXT = {
     inside: '学習範囲の内側にあるエピソード:',
     cellIn: 'real_fit は内側です。この範囲で学習した方策にとって、そこは転移ではなく内挿です。',
     cellOut: 'real_fit は外側です。そこでの成功は転移の結果です。',
-    note: '2.0 倍 (以前の既定値) では内側のエピソードは 0 個です。3.5 倍 (DRConfig.real_informed) では 20 個すべてが内側になり、real_fit セルはホールドアウトのテストではなくなります。',
+    note: '2.0 倍 (以前の既定値) では内側のエピソードは 0 個です。3.5 倍 (DRConfig.real_informed) では 20 個すべてが内側になり、real_fit セルはホールドアウトのテストではなくなります。20 個のフィットはすべて動画と合わないゼロ点を使っているため (2026-12-31 の訂正)、点は実機のサーボの値ではありません。',
     source: 'so-arm100-sim runs/real2sim_spread.json と so_arm100_sim/dr.py',
   },
 }

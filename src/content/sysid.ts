@@ -12,6 +12,8 @@ const mujocoActuator: Source = { label: 'MuJoCo XML reference, position actuator
 export const sysid = {
   example:
     'The real side is a public recording of an SO-100 arm: 50 pick-and-place episodes at 30 fps. The sim side is the MuJoCo model of the same arm. No hardware was run for this chapter.',
+  correction:
+    'Correction, 2026-12-31: the zero positions of this fit were chosen by the smallest replay error alone, and the videos of the recording contradict the arm pose they give (step 2). The fitted gain and friction in this chapter hold only for those zero positions. They are not the values of the real servo.',
 }
 
 export const steps: Stage[] = [
@@ -27,8 +29,8 @@ export const steps: Stage[] = [
     id: 'zero',
     title: 'Agree on where zero is',
     what: 'The real arm and the model measure angles from different zeros. LeRobot puts zero at the middle of the range the operator moved through during calibration, so every setup has its own offset.',
-    budget: 'Offsets are fitted as nuisance parameters. They only change the gravity load, so they are fitted first and then held fixed.',
-    failure: 'The Elbow offset came out 37° for one recording and 77° for another, and it sits on its range bound. The zero is not shared between recordings.',
+    budget: 'Offsets were fitted first, by the smallest replay error, and then held fixed. The Elbow offset came out 37° for one recording and 77° for another, and it sits on its range bound.',
+    failure: 'Nobody checked the pose these offsets give. In the videos the fingers point steeply down at the grasp; the fitted offsets put them nearly level. Compare the pose with a picture before you trust a fitted zero.',
     sources: [motorsBus, simReadme],
   },
   {
@@ -44,7 +46,7 @@ export const steps: Stage[] = [
     title: 'Fit the servo',
     what: 'Search gain, damping ratio, armature, joint friction and passive damping to minimise the replay error on 10 episodes, then score 10 held-out episodes.',
     budget: 'Held-out mean error 0.370° with the model defaults, 0.349° with fitted offsets, 0.294° with the fitted servo: gain 50 → 38.8, joint friction 0.1 → 0.25.',
-    failure: 'The optimiser stopped at its evaluation cap. Passive damping came out 0.20, 0.018 and 0.11 in three runs: this data does not pin it down.',
+    failure: 'The optimiser stopped at its evaluation cap. Passive damping came out 0.20, 0.018 and 0.11 in three runs: this data does not pin it down. A small error did not make the gain right either: with offsets that match the videos it comes out much lower.',
     sources: [simReadme, mujocoActuator],
   },
   {
@@ -52,15 +54,15 @@ export const steps: Stage[] = [
     title: 'Turn the fit into ranges',
     what: 'Refit each episode on its own. The spread across episodes is evidence for a randomisation range, and the range the policy trained with can be checked against it.',
     budget: 'Gain 32.6–38.7 (10th–90th percentile of 20 episodes): inside the training range of 30–70. Joint friction 0.22–0.28: outside the training range of 0.05–0.2. A wider preset, 0.05–0.35, covers all 20 episodes.',
-    failure: 'One arm and one task. The spread measures episode-to-episode variation, not arm-to-arm. No policy has been trained on the wider preset yet.',
+    failure: 'All 20 fits share the contradicted offsets of step 2, so their spread does not show where the real servo lies. One policy was trained on the wider preset (one training seed): lift success at the fitted setting was 0.930, against 0.992 with the old range.',
     sources: [simReadme],
   },
   {
     id: 'check',
     title: 'Check whether it matters',
-    what: 'Make the fitted servo a held-out test cell and evaluate the policies you already have on it, before retraining anything.',
-    budget: 'Lift success on the fitted servo: scripted expert 0.97, PPO trained on nominal physics 0.996, PPO fine-tuned with randomisation 0.992. The same nominal PPO policy drops to 0.458 with 3 steps of action latency.',
-    failure: 'Only the lift task and state-based policies. The image-based imitation policies have not been evaluated on this cell yet.',
+    what: 'Make the fitted setting a held-out test cell and evaluate the policies you already have on it, before retraining anything.',
+    budget: 'Lift success at the fitted setting (gain 0.78×, joint friction 2.5× the model default): scripted expert 0.97, PPO trained on nominal physics 0.996, PPO fine-tuned with randomisation 0.992. The same nominal PPO policy drops to 0.458 with 3 steps of action latency.',
+    failure: 'The rates hold for that setting. They do not say how a policy does on the real servo, because the setting comes from the contradicted offsets. Only the lift task was run.',
     sources: [simReadme, rlReadme],
   },
 ]

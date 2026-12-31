@@ -87,8 +87,8 @@ export const steps: Stage[] = [
     id: 'diagnose',
     title: 'Diagnose and stop early',
     what: 'Log clip fraction (share of samples outside the band), approximate KL between old and new policy, and the policy σ. With a KL target, the epoch loop stops when an epoch’s mean KL passes it.',
-    budget: 'Target KL 0.02 in chunk 2. Chunk 1 ran without it.',
-    failure: 'Without the stop, chunk 1’s median clip fraction rose from 0.48 (first 5M steps) to 0.73 (last 5M) and σ shrank from 0.61 to 0.08, while the return stayed flat.',
+    budget: 'Target KL 0.02 in the second 25M steps. The first 25M ran without it.',
+    failure: 'Without the stop, in the first 25M steps, the median clip fraction rose from 0.48 (first 5M) to 0.73 (last 5M) and σ shrank from 0.61 to 0.08, while the return stayed flat.',
     sources: [step3, klBlog],
   },
 ]

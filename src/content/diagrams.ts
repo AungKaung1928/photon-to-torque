@@ -193,7 +193,7 @@ export const DIAGRAMS: Record<string, Diagram> = {
       n('log', 'bus', 0, 1, 'Command log', '指令ログ'),
       n('servo', 'act', 1, 0, 'Real servo', '実サーボ'),
       n('zero', 'sense', 2, 0, 'Encoder zero', 'エンコーダ原点'),
-      n('sim', 'world', 1, 2, 'Sim replay', 'シミュレーション再生'),
+      n('sim', 'world', 1, 2, 'Sim replay', '指令の再生'),
       n('fit', 'compute', 3, 1, 'Servo fit', 'サーボ同定'),
       n('ranges', 'bus', 4, 0, 'Ranges', '範囲'),
       n('check', 'check', 4, 2, 'Does it matter?', '影響の確認'),

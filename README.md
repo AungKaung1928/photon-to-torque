@@ -13,9 +13,9 @@ Follow one robot control tick from the camera to the motor. Each stage shows wha
 3. **One ROS 2 message and its QoS**, with a compatibility checker.
 4. **The sim-to-real gap:** held-out physics on a simulated arm, and a metric a simulated biped gamed.
 5. **VLA action chunking:** chunked against single-step cloning, and whether a chunk covers its own inference time.
-6. **System ID on a real arm:** a simulated servo fitted to a public recording of a real SO-100 arm, with a replay of one real episode.
+6. **System ID on a real arm:** a simulated servo fitted to a public recording of a real SO-100 arm, with a replay of one real episode. Correction 2026-12-31: the zero positions of that fit do not match the videos of the recording, so its gain and friction are not those of the real servo; the chapter says where this matters.
 
-English and Japanese; a test fails if a number differs between the two.
+English and Japanese; a test fails if a number differs between the two (single digits aside: Japanese writes 1 where English writes "one").
 
 ## Sources
 

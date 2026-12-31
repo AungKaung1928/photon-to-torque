@@ -563,11 +563,11 @@ function chapters(lang: Lang, c: Content): Chapter[] {
         : 'If step 6 shows a gap that matters, go back to step 2 with the parameter it points at.',
       intro: ja ? (
         <>
-          公開されている実機アームの記録に、シミュレーションのサーボを合わせます。どのパラメータが決まり、どれが決まらないか、そしてそれが方策に効くかを見ます。{c.sysid.sysid.example}
+          公開されている実機アームの記録に、シミュレーションのサーボを合わせます。どのパラメータが決まり、どれが決まらないか、そしてそれが方策に効くかを見ます。{c.sysid.sysid.example}{c.sysid.sysid.correction}
         </>
       ) : (
         <>
-          Fit the simulated servo to a public recording of a real arm: which parameters the data pins down, which it does not, and whether the fit changes how a policy does. {c.sysid.sysid.example}
+          Fit the simulated servo to a public recording of a real arm: which parameters the data pins down, which it does not, and whether the fit changes how a policy does. {c.sysid.sysid.example} {c.sysid.sysid.correction}
         </>
       ),
       headline: { value: String(spread.length), label: ja ? '実機 SO-100 の記録から得たエピソードごとのサーボ同定' : 'per-episode servo fits from a real SO-100 recording' },
