@@ -21,6 +21,7 @@ import { CHAPTER_PANELS, panelForStep } from './content/evidence'
 import { checkQos } from './content/dds'
 import type { QosSide } from './content/dds'
 import type { Content } from './content'
+import { Words } from './components/Words'
 import { LangContext, initialLang, saveLang, useLang } from './i18n'
 import type { Lang } from './i18n'
 import { isHome, parseRoute, wrapIndex } from './lib/route'
@@ -51,7 +52,7 @@ const PANEL_TITLES = {
   'diag-h': { en: 'What the diagnostics caught', ja: '診断指標が捉えたこと' },
   'qos-h': { en: 'Will these two connect?', ja: 'この 2 つはつながるか' },
   'profiles-h': { en: 'The two profiles you meet first', ja: '最初に出会う 2 つのプロファイル' },
-  'holdout-h': { en: 'Every cell the arm never trained on', ja: 'アームが一度も学習していない全セル' },
+  'holdout-h': { en: 'Lift success in every test cell', ja: 'テストセルごとの持ち上げ成功率' },
   'trap-h': { en: 'A metric the policy gamed', ja: 'ポリシーが抜け道を見つけた指標' },
   'scaling-h': { en: 'More demonstrations do not rescue one step at a time', ja: 'デモを増やしても 1 ステップずつの予測は救えない' },
   'timing-h': { en: 'Will the chunk cover its own inference?', ja: 'チャンクは自身の推論時間をカバーできるか' },
@@ -383,10 +384,10 @@ const UI = {
     evidence: 'Evidence in this chapter',
     sourced: 'steps with a sourced number',
     thisStep: 'this step',
-    measured: 'measured',
+    measured: 'has a source',
     unmeasured: 'no number',
     tagline:
-      'Six short chapters on what happens between a sensor reading and a motor command. Every number comes from a measured run and names its source.',
+      'Six short chapters on what happens between a sensor reading and a motor command. Every number names its source: a measured run, a setting in the code or the documentation.',
     start: 'Open chapter',
     count: (n: number, unit: string) => `${n} ${unit.toLowerCase()}s`,
     foot: 'Every number on this page has a source. A stage without one says not measured.',
@@ -399,10 +400,10 @@ const UI = {
     evidence: 'この章の根拠',
     sourced: '出典付きの数値があるステップ',
     thisStep: 'このステップ',
-    measured: '計測あり',
+    measured: '出典あり',
     unmeasured: '数値なし',
     tagline:
-      'センサーの読み取りからモーター指令までに起きることを、6 つの短い章で追います。数値はすべて実測で、出典を示します。',
+      'センサーの読み取りからモーター指令までに起きることを、6 つの短い章で追います。数値にはすべて出典があります。計測の記録、コードの設定、または公式の文書です。',
     start: 'この章を開く',
     count: (n: number, unit: string) => `${n} ${unit}`,
     foot: 'このページの数値にはすべて出典があります。出典のないステージは「未計測」と表示します。',
@@ -603,8 +604,14 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
       const t = e.target as HTMLElement | null
-      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) {
+        if (e.key === 'Escape') t.blur()
+        return
+      }
+      if (e.repeat && /^[hl]$/i.test(e.key)) return
       const now = parseHash()
+      if (/^l$/i.test(e.key)) document.getElementById(document.documentElement.lang === 'ja' ? 'lang-en' : 'lang-ja')?.click()
+      if (/^h$/i.test(e.key) && !now.home) window.location.hash = '#/'
       if (now.home) return
       if (e.key === 'ArrowRight') go(now.n, now.index + 1)
       if (e.key === 'ArrowLeft') go(now.n, now.index - 1)
@@ -710,6 +717,7 @@ export default function App() {
             />
 
             <p className="intro-text">{ch.intro}</p>
+            <Words key={`words-${ch.route}`} route={ch.route} />
 
             <dl className="readout">
               <div>

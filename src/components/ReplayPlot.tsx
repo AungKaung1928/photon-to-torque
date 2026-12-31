@@ -7,7 +7,7 @@ import { useLang } from '../i18n'
 
 const W = 640
 const H = 240
-const M = { l: 44, r: 12, t: 12, b: 28 }
+const M = { l: 58, r: 12, t: 12, b: 28 }
 const T_LEN = replay.real[0].length
 const MAX_DELAY = replay.simByDelay.length - 1
 

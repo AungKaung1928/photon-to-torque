@@ -1902,3 +1902,26 @@ main {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+
+/* Terms in plain words: one line until opened */
+.words {
+  border-top: 1px solid var(--hairline-strong);
+}
+.words summary {
+  padding-block: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.words dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 14px 32px;
+  margin: 4px 0 18px;
+}
+.words dt {
+  font-weight: 600;
+}
+.words dd {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+}

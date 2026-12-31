@@ -10,15 +10,17 @@ export function useLang(): Lang {
   return useContext(LangContext)
 }
 
-// Saved choice first, then the browser language. Storage can throw in private windows.
+// ?lang= first, then the saved choice, else English: never the browser language. Storage can throw in private windows.
 export function initialLang(): Lang {
+  const asked = new URLSearchParams(window.location.search).get('lang')
+  if (asked === 'en' || asked === 'ja') return asked
   try {
     const saved = localStorage.getItem(KEY)
     if (saved === 'en' || saved === 'ja') return saved
   } catch {
     // no storage: fall through
   }
-  return typeof navigator !== 'undefined' && navigator.language.startsWith('ja') ? 'ja' : 'en'
+  return 'en'
 }
 
 export function saveLang(lang: Lang) {

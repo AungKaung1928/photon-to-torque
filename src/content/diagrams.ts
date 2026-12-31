@@ -1,5 +1,6 @@
 // One system diagram per chapter. Each step names the node it happens in; several steps may share one.
 // Positions are grid cells (col 0-4, row 0-2); the component turns them into SVG coordinates.
+// A line break in a label splits it over two lines, so that it stays inside its box.
 
 export type NodeKind = 'sense' | 'compute' | 'bus' | 'act' | 'world' | 'check'
 export const NODE_KINDS: NodeKind[] = ['sense', 'compute', 'bus', 'act', 'world', 'check']
@@ -43,7 +44,7 @@ export const DIAGRAMS: Record<string, Diagram> = {
       n('sensor', 'sense', 0, 0, 'Camera / IMU', 'カメラ / IMU'),
       n('preprocess', 'compute', 1, 0, 'Preprocess', '前処理'),
       n('policy', 'compute', 2, 0, 'Policy net', 'ポリシー'),
-      n('runtime', 'compute', 3, 0, 'ONNX / TensorRT', 'ONNX / TensorRT'),
+      n('runtime', 'compute', 3, 0, 'ONNX /\nTensorRT', 'ONNX /\nTensorRT'),
       n('middleware', 'bus', 4, 1, 'ROS 2 / DDS', 'ROS 2 / DDS'),
       n('controller', 'act', 3, 2, 'Controller', 'コントローラ'),
       n('actuator', 'act', 2, 2, 'Motor', 'モータ'),
@@ -73,12 +74,12 @@ export const DIAGRAMS: Record<string, Diagram> = {
   ppo: {
     nodes: [
       n('policy', 'compute', 0, 0, 'Policy', 'ポリシー'),
-      n('env', 'world', 0, 2, 'Simulated envs', 'シミュレーション環境'),
+      n('env', 'world', 0, 2, 'Simulated\nenvs', 'シミュレー\nション環境'),
       n('value', 'compute', 1, 1, 'Value net', '価値関数'),
-      n('buffer', 'bus', 2, 2, 'Rollout buffer', 'ロールアウトバッファ'),
+      n('buffer', 'bus', 2, 2, 'Rollout\nbuffer', 'ロールアウト\nバッファ'),
       n('batches', 'bus', 3, 2, 'Minibatches', 'ミニバッチ'),
       n('objective', 'compute', 2, 0, 'Clipped loss', 'クリップ付き損失'),
-      n('monitor', 'check', 4, 1, 'KL / clip fraction', 'KL / クリップ率'),
+      n('monitor', 'check', 4, 1, 'KL /\nclip fraction', 'KL /\nクリップ率'),
     ],
     edges: [
       ['policy', 'env'],
@@ -101,13 +102,13 @@ export const DIAGRAMS: Record<string, Diagram> = {
   },
   dds: {
     nodes: [
-      n('discovery', 'check', 2, 0, 'Discovery / QoS', '探索と QoS 照合'),
+      n('discovery', 'check', 2, 0, 'Discovery /\nQoS', '探索と\nQoS 照合'),
       n('publisher', 'compute', 0, 1, 'Publisher', 'パブリッシャ'),
-      n('writer', 'bus', 1, 1, 'Writer history', 'ライタ履歴'),
+      n('writer', 'bus', 1, 1, 'Writer\nhistory', 'ライタ履歴'),
       n('wire', 'bus', 2, 1, 'Network', 'ネットワーク'),
-      n('reader', 'bus', 3, 1, 'Reader history', 'リーダ履歴'),
+      n('reader', 'bus', 3, 1, 'Reader\nhistory', 'リーダ履歴'),
       n('timers', 'check', 3, 2, 'QoS timers', 'QoS タイマー'),
-      n('executor', 'compute', 4, 1, 'Executor callback', 'エグゼキュータ'),
+      n('executor', 'compute', 4, 1, 'Executor\ncallback', 'エグゼキュータ'),
     ],
     edges: [
       ['publisher', 'writer'],
@@ -131,11 +132,11 @@ export const DIAGRAMS: Record<string, Diagram> = {
   sim2real: {
     nodes: [
       n('real', 'world', 0, 0, 'Real robot', '実機'),
-      n('ranges', 'bus', 1, 0, 'Parameter ranges', 'パラメータ範囲'),
-      n('sim', 'world', 2, 0, 'Randomised sim', 'ランダム化シミュレーション'),
+      n('ranges', 'bus', 1, 0, 'Parameter\nranges', 'パラメータ範囲'),
+      n('sim', 'world', 2, 0, 'Randomised\nsim', 'ランダム化\nシミュレーション'),
       n('policy', 'compute', 3, 0, 'Policy', 'ポリシー'),
-      n('holdout', 'bus', 1, 2, 'Held-out physics', '未使用の物理'),
-      n('eval', 'check', 3, 2, 'Fixed-seed eval', '固定シード評価'),
+      n('holdout', 'bus', 1, 2, 'Held-out\nphysics', '未使用の物理'),
+      n('eval', 'check', 3, 2, 'Fixed-seed\neval', '固定シード評価'),
       n('metric', 'check', 4, 1, 'Metric', '指標'),
       n('report', 'check', 4, 2, 'Report', '報告'),
     ],
@@ -160,14 +161,14 @@ export const DIAGRAMS: Record<string, Diagram> = {
   },
   vla: {
     nodes: [
-      n('camera', 'sense', 0, 0, 'Camera + joints', 'カメラと関節'),
+      n('camera', 'sense', 0, 0, 'Camera +\njoints', 'カメラと関節'),
       n('encoder', 'compute', 1, 0, 'Image encoder', '画像エンコーダ'),
-      n('decoder', 'compute', 2, 0, 'Action decoder', '行動デコーダ'),
+      n('decoder', 'compute', 2, 0, 'Action\ndecoder', '行動デコーダ'),
       n('loss', 'check', 2, 2, 'L1 loss', 'L1 損失'),
-      n('queue', 'bus', 3, 1, 'Chunk ensemble', 'チャンク平均'),
-      n('clock', 'check', 4, 0, 'Inference timing', '推論時間'),
+      n('queue', 'bus', 3, 1, 'Chunk\nensemble', 'チャンク平均'),
+      n('clock', 'check', 4, 0, 'Inference\ntiming', '推論時間'),
       n('arm', 'act', 4, 2, 'Arm', 'アーム'),
-      n('bench', 'check', 0, 2, 'Same bench eval', '同じ条件で評価'),
+      n('bench', 'check', 0, 2, 'Same bench\neval', '同じ条件で評価'),
     ],
     edges: [
       ['camera', 'encoder'],
@@ -196,7 +197,7 @@ export const DIAGRAMS: Record<string, Diagram> = {
       n('sim', 'world', 1, 2, 'Sim replay', '指令の再生'),
       n('fit', 'compute', 3, 1, 'Servo fit', 'サーボ同定'),
       n('ranges', 'bus', 4, 0, 'Ranges', '範囲'),
-      n('check', 'check', 4, 2, 'Does it matter?', '影響の確認'),
+      n('check', 'check', 4, 2, 'Does it\nmatter?', '影響の確認'),
     ],
     edges: [
       ['log', 'servo'],

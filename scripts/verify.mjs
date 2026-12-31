@@ -45,15 +45,14 @@ function load(hash, { lang = 'en', shot } = {}) {
     '--headless=new',
     '--disable-gpu',
     '--no-first-run',
-    `--lang=${lang}`, // Windows and macOS Chrome
-    `--accept-lang=${lang}`, // Linux Chrome ignores --lang; this sets navigator.languages
     '--virtual-time-budget=4000',
     '--enable-logging=stderr',
     '--window-size=1280,1600',
   ]
+  // The site opens in English; ?lang=ja asks for Japanese. The phone frame page passes it on.
+  const address = lang === 'en' ? hash : hash.includes('?') ? hash.replace('#', `&lang=${lang}#`) : `?lang=${lang}${hash}`
   // --dump-dom and --screenshot do not combine: a screenshot is a second, separate load.
-  const env = { ...process.env, LANGUAGE: lang }
-  const run = (extra) => spawnSync(CHROME, [...args, ...extra, BASE + hash], { encoding: 'utf8', timeout: 60_000, env })
+  const run = (extra) => spawnSync(CHROME, [...args, ...extra, BASE + address], { encoding: 'utf8', timeout: 60_000 })
   // Chrome's first start can return no DOM at all; a broken page still returns one, so this retry hides no failure.
   let r = run(['--dump-dom'])
   if (!r.stdout) r = run(['--dump-dom'])
@@ -165,7 +164,8 @@ f.onload = async () => {
   }
   f.contentWindow.location.hash = '#/' + route + '/1'
 }
-f.src = '/' + location.hash
+const lang = new URLSearchParams(location.search).get('lang')
+f.src = '/' + (lang ? '?lang=' + lang : '') + location.hash
 </script>`,
 )
 const server = await startServer()

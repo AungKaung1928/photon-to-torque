@@ -30,5 +30,12 @@ describe('DIAGRAMS', () => {
     it(`${route}: every node is labelled in both languages`, () => {
       for (const x of d.nodes) expect(x.en && x.ja, x.id).toBeTruthy()
     })
+    it(`${route}: every label line fits its box`, () => {
+      // About 8.6 px for a Latin letter and 14 px for a Japanese one at 14 px bold; the box is 132 px wide.
+      const wide = (s: string) => [...s].reduce((sum, c) => sum + (c.charCodeAt(0) > 0x2e80 ? 14 : 8.6), 0)
+      for (const x of d.nodes)
+        for (const line of [...x.en.split('\n'), ...x.ja.split('\n')]) expect(wide(line), line).toBeLessThanOrEqual(120)
+      for (const x of d.nodes) expect(Math.max(x.en.split('\n').length, x.ja.split('\n').length), x.id).toBeLessThanOrEqual(2)
+    })
   }
 })

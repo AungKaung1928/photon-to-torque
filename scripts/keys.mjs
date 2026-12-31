@@ -76,7 +76,7 @@ try {
       ws.send(JSON.stringify({ id: n, method, params }))
     })
   const js = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true })).result.value
-  const KEYS = { ArrowRight: 39, ArrowLeft: 37, Tab: 9 }
+  const KEYS = { ArrowRight: 39, ArrowLeft: 37, Tab: 9, Escape: 27, h: 72, l: 76 }
   const press = async (key) => {
     for (const type of ['rawKeyDown', 'keyUp']) {
       await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: KEYS[key], nativeVirtualKeyCode: KEYS[key] })
@@ -106,6 +106,21 @@ try {
   seen.push(await js('location.hash'))
   const want = ['#/tick/2', '#/tick/1', '#/tick/8']
   report('arrow keys: right, left, left from step 1', seen.join() === want.join() ? [] : [`went ${seen.join(' → ')}, expected ${want.join(' → ')}`])
+
+  // L switches the language, H opens the overview, Escape leaves a slider so that the arrows step again.
+  await open('#/sysid/3')
+  await press('l')
+  const inJa = await js('document.documentElement.lang')
+  await press('l')
+  const inEn = await js('document.documentElement.lang')
+  await js(`document.getElementById('replay-delay').focus()`)
+  await press('Escape')
+  await press('ArrowRight')
+  const left3 = await js('location.hash')
+  await press('h')
+  const home = await js('location.hash')
+  const got = [inJa, inEn, left3, home].join(' ')
+  report('L, Escape and H keys', got === 'ja en #/sysid/4 #/' ? [] : [`got ${got}, expected ja en #/sysid/4 #/`])
 
   // Play walks one step per 2.4 s, lights the next step's node in the diagram, and stops on the last step.
   await open('#/tick/7')

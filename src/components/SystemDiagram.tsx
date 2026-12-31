@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DIAGRAMS, KIND_LABEL, NODE_KINDS, type DiagramNode } from '../content/diagrams'
 import { useLang } from '../i18n'
 import type { DiagramTag } from '../diagramTag'
@@ -16,6 +16,7 @@ interface Props {
 
 const W = 132 // node box
 const H = 52
+const LINE = 18 // between the two lines of a label
 const DX = 146 // grid pitch
 const DY = 92
 const PAD = 12
@@ -72,6 +73,16 @@ export function SystemDiagram({ route, stepIds, current, label, position, title,
   })
 
   const active = d.stepNode[stepIds[current]]
+
+  // On a phone the drawing is wider than its box: keep the lit node in view.
+  const scroller = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const s = scroller.current
+    const lit = s?.querySelector('[aria-current="step"]')?.getBoundingClientRect()
+    if (!s || !lit) return
+    const view = s.getBoundingClientRect()
+    s.scrollLeft += lit.left + lit.width / 2 - (view.left + view.width / 2)
+  }, [active])
   const byId = Object.fromEntries(d.nodes.map((x) => [x.id, x]))
   const cols = Math.max(...d.nodes.map((x) => x.col)) + 1
   const rows = Math.max(...d.nodes.map((x) => x.row)) + 1
@@ -81,7 +92,7 @@ export function SystemDiagram({ route, stepIds, current, label, position, title,
 
   return (
     <figure className="sysdiag" aria-label={label}>
-      <div className="sysdiag-scroll">
+      <div className="sysdiag-scroll" ref={scroller}>
         <svg viewBox={`0 0 ${vw} ${vh}`} width={vw} height={vh} role="group" aria-label={label}>
           <defs>
             <marker id={`arrow-${route}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -115,12 +126,16 @@ export function SystemDiagram({ route, stepIds, current, label, position, title,
                 id={`node-${route}-${x.id}`}
                 href={href(first)}
                 className={`sd-node k-${x.kind}${on ? ' on' : ''}`}
-                aria-label={`${T.go} ${x[lang]}`}
+                aria-label={`${T.go} ${x[lang].replace('\n', lang === 'ja' ? '' : ' ')}`}
                 aria-current={on ? 'step' : undefined}
               >
                 <rect x={bx} y={by} width={W} height={H} rx={10} />
-                <text x={bx + W / 2} y={by + H / 2} dominantBaseline="central" textAnchor="middle">
-                  {x[lang]}
+                <text y={by + H / 2} dominantBaseline="central" textAnchor="middle">
+                  {x[lang].split('\n').map((line, i, all) => (
+                    <tspan key={line} x={bx + W / 2} dy={i ? LINE : (-LINE * (all.length - 1)) / 2}>
+                      {line}
+                    </tspan>
+                  ))}
                 </text>
               </a>
             )

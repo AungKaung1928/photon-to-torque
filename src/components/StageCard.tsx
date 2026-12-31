@@ -21,7 +21,7 @@ const TEXT = {
     sources: 'Sources',
     stepThrough: (unit: string) => `Step through the ${unit.toLowerCase()}s`,
     back: 'Back',
-    hint: 'or use the arrow keys',
+    hint: 'or use the arrow keys (H: overview, L: 日本語)',
     next: (title: string) => `Next: ${title}`,
   },
   ja: {
@@ -31,7 +31,7 @@ const TEXT = {
     sources: '出典',
     stepThrough: (unit: string) => `${unit}を順に見る`,
     back: '前へ',
-    hint: '矢印キーでも移動できます',
+    hint: '矢印キーでも移動できます (H: 全体図、L: English)',
     next: (title: string) => `次へ：${title}`,
   },
 }

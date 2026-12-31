@@ -46,7 +46,7 @@ export const steps: Stage[] = [
     id: 'loss',
     title: 'Train with L1',
     what: 'Training compares the whole predicted chunk with the next k demonstrated actions, using L1 on normalised actions. Entries past the end of an episode are masked.',
-    budget: 'L1 fits the conditional median, which is one of the demonstrated modes. ACT trains with it too.',
+    budget: 'L1 fits the median of the demonstrated actions. With two ways to grasp, it lands on the more common one. ACT trains with it too.',
     failure: 'MSE fits the mean. If the demonstrations grasp at two valid angles, the mean is a third angle that grasps nothing.',
     sources: [il, act],
   },

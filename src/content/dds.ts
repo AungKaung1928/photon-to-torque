@@ -29,7 +29,7 @@ export const steps: Stage[] = [
     title: 'Discovery and QoS matching',
     what: 'Before any data flows, the two nodes discover each other and compare QoS. The subscription requests a minimum quality; the publisher offers a maximum. Every requested policy must be no stricter than the offered one.',
     budget: 'Request vs offered, checked per policy: reliability, durability, deadline, liveliness, lease duration.',
-    failure: 'One incompatible policy means no connection and no messages. ROS 2 reports it only through the "incompatible QoS" event, so it looks like silence.',
+    failure: 'One incompatible policy means no connection and no messages. ROS 2 gives no error, only a warning about incompatible QoS in the node’s log, so it is easy to miss.',
     sources: [qosDocs, rtps],
   },
   {
@@ -43,7 +43,7 @@ export const steps: Stage[] = [
   {
     id: 'wire',
     title: 'On the wire',
-    what: 'The middleware sends the sample with RTPS. Best effort sends it once. Reliable tracks which samples each reader has acknowledged and resends the missing ones. Both run over UDP.',
+    what: 'The middleware sends the sample with RTPS. Best effort sends it once. Reliable tracks which samples each reader has acknowledged and resends the missing ones. Between two computers both usually run over UDP; on one computer the middleware can use shared memory instead.',
     budget: 'Default profile: reliable. Sensor data profile: best effort.',
     failure: 'On a lossy link, best effort loses samples and reliable trades the loss for delay while it resends.',
     sources: [qosDocs, rtps],

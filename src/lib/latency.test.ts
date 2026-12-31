@@ -5,7 +5,7 @@ import { logPos, periodShare } from './latency'
 describe('latency rows', () => {
   it('every row has a source and p99 >= p50 where recorded', () => {
     for (const r of latency) {
-      expect(r.source).toMatch(/README:\d+/)
+      expect(r.source).toMatch(/\.md, /)
       if (r.p99Ms !== null) expect(r.p99Ms).toBeGreaterThanOrEqual(r.p50Ms)
     }
   })
