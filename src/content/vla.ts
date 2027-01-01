@@ -69,8 +69,8 @@ export const steps: Stage[] = [
   {
     id: 'evaluate',
     title: 'Evaluate on the same bench',
-    what: 'Train the same network twice on the same demonstrations, once to predict 20 actions and once to predict one. Only the chunk differs. Repeat with many training seeds.',
-    budget: '200 demonstrations, 16 training seeds, 100 new scenes per run: chunk of 20 lifts 0.48 (95 % interval 0.34 to 0.61), one action 0.10 (0.07 to 0.14). Scripted expert 0.93 ± 0.02.',
+    what: 'Train the same network twice on the same demonstrations, once to predict 20 actions and once to predict one. Two things differ: how many actions are predicted, and that the 20-action policy averages its overlapping predictions when it runs. Repeat with many training seeds.',
+    budget: '200 demonstrations, 16 training seeds, 100 new scenes per run: chunk of 20 (overlapping predictions averaged) lifts 0.48 (95 % interval 0.34 to 0.61), one action 0.10 (0.07 to 0.14). Scripted expert 0.93 ± 0.02.',
     failure: 'The average hides two groups: 10 of the 16 chunked runs reach 0.63 to 0.87, the other 6 stay between 0.06 and 0.32. One training seed can show either.',
     sources: [il],
   },
@@ -88,7 +88,7 @@ export const scaling = {
     { demos: 200, image: [0.05, 0.06], act: [0.38, 0.24] },
   ] as { demos: number; image: [number, number]; act: [number, number] }[],
   protocol:
-    'Lift success, 20 epochs, 50 evaluation episodes per training seed; ± is the standard deviation over training seeds (3 single-step, 6 chunked). The chunked policy is scored on new scenes, the single-step one on the scenes of its demonstrations.',
+    'Lift success, 20 epochs, 50 evaluation episodes per training seed; ± is the standard deviation over training seeds (3 single-step, 6 chunked). The chunked policy is scored on new scenes, the single-step one on the scenes of its demonstrations. The two are also different networks.',
   caveat:
     'The single-step policy’s validation L1 fell fivefold from 10 to 200 demonstrations (0.181 to 0.036) while its success stayed between 0.01 and 0.05. The chunked mean still rises at every size, by less than its spread. Until 2026-12-31 this chart showed the chunked policy on the demonstrations’ own scenes, where 200 demonstrations gave 0.51.',
   sources: [il],
