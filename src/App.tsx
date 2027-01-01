@@ -537,13 +537,13 @@ function chapters(lang: Lang, c: Content): Chapter[] {
       intro: ja ? (
         <>
           1
-          つの行動チャンクをカメラフレームから関節目標値まで追います。多くのステップを一度に予測すると 1
+          つの行動チャンクをカメラフレームから関節目標値まで追います。多くのステップを一度に予測し、重なり合う予測を平均すると 1
           ステップずつより強い理由と、モデルが大きいときのコストを見ます。{c.vla.vla.example}
         </>
       ) : (
         <>
-          Follow one action chunk from camera frame to joint targets: why predicting many steps at once beats one, and
-          what it costs when the model is large. {c.vla.vla.example}
+          Follow one action chunk from camera frame to joint targets: why predicting many steps at once and averaging
+          the overlapping predictions beats one step at a time, and what it costs when the model is large. {c.vla.vla.example}
         </>
       ),
       headline: { value: `${Math.min(...latency.map((r) => r.p50Ms))} – ${Math.max(...latency.map((r) => r.p50Ms)).toLocaleString('en-US')} ms`, label: ja ? `1 台のノート PC の CPU で計測した ${latency.length} モデルの p50` : `p50 of ${latency.length} models on one laptop CPU` },
